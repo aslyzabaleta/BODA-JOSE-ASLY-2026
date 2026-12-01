@@ -93,9 +93,15 @@ function updateClock(){
  // El contador solo actualiza cifras: el mensaje bajo la cuenta es texto fijo del HTML.
 }
 updateClock();window.setInterval(updateClock,1000);
-const token=new URLSearchParams(location.search).get('invitado');
-const invited=token&&cfg.invitados&&Object.prototype.hasOwnProperty.call(cfg.invitados,token)?cfg.invitados[token]:null;
-if(invited){const n=Math.max(1,Math.floor(Number(invited.cupos)||1));$('guestName').value=invited.nombre||'';$('guestCount').max=n;$('quotaNote').textContent=`Invitación para ${invited.nombre||'invitado'}. Cupos asignados: ${n}.`}
+const params=new URLSearchParams(location.search);
+const token=params.get('invitado');
+const registered=token&&cfg.invitados&&Object.prototype.hasOwnProperty.call(cfg.invitados,token)?cfg.invitados[token]:null;
+// Compatibilidad con los enlaces personalizados de la lista de invitados.
+const para=(params.get('para')||'').trim().slice(0,150);
+const adultos=Number(params.get('adultos'));
+const linked=para&&Number.isInteger(adultos)&&adultos>=1&&adultos<=20?{nombre:para,cupos:adultos}:null;
+const invited=registered||linked;
+if(invited){const n=Math.max(1,Math.min(20,Math.floor(Number(invited.cupos)||1)));$('guestName').value=invited.nombre||'';$('guestCount').max=n;$('guestCount').value=n;$('quotaNote').textContent=`Invitación para ${invited.nombre||'invitado'}. Cupos asignados: ${n}.`}
 const status=$('rsvpStatus');$('attendance').addEventListener('change',()=>{const declined=$('attendance').value==='No';$('guestCount').disabled=declined;$('companions').disabled=declined;if(declined)$('guestCount').value=1;});
 $('rsvpForm').addEventListener('submit',e=>{
  e.preventDefault();const name=$('guestName').value.trim(),yes=$('attendance').value==='Sí',count=yes?Number($('guestCount').value):0,max=Number($('guestCount').max)||20;
