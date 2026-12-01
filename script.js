@@ -99,8 +99,8 @@ const maxAdults=Number(params.get('adultos'));
 const maxKids=Number(params.get('ninos')||0);
 const names=(params.get('personas')||'').split('~').map(x=>x.trim()).filter(Boolean);
 const types=(params.get('tipos')||'').split('~').map(x=>x.trim());
-const expectedAdults=names.reduce((n,_,i)=>n+(types[i].toLowerCase()==='adulto'?1:0),0);
-const expectedKids=names.reduce((n,_,i)=>n+(types[i].toLowerCase()==='niño'?1:0),0);
+const expectedAdults=names.reduce((n,_,i)=>n+((types[i]||'').toLowerCase()==='adulto'?1:0),0);
+const expectedKids=names.reduce((n,_,i)=>n+((types[i]||'').toLowerCase()==='niño'?1:0),0);
 const hasRoster=Boolean(recipient&&Number.isInteger(maxAdults)&&maxAdults>=1&&Number.isInteger(maxKids)&&maxKids>=0&&names.length===types.length&&names.length===maxAdults+maxKids&&expectedAdults===maxAdults&&expectedKids===maxKids&&new Set(names.map(x=>x.toLocaleLowerCase('es'))).size===names.length);
 const responseName=$('guestName'), attendance=$('attendance'), list=$('authorizedPeople'),countLabel=$('guestCount'),status=$('rsvpStatus');
 if(recipient){
@@ -133,8 +133,8 @@ if(hasRoster){
 }
 function selection(){
  const chosen=[...list.querySelectorAll('input[type=checkbox]:checked')].map(node=>Number(node.value));
- const adults=chosen.filter(i=>types[i].toLowerCase()==='adulto').length;
- const kids=chosen.filter(i=>types[i].toLowerCase()==='niño').length;
+ const adults=chosen.filter(i=>(types[i]||'').toLowerCase()==='adulto').length;
+ const kids=chosen.filter(i=>(types[i]||'').toLowerCase()==='niño').length;
  return {chosen,adults,kids};
 }
 function updateSelections(){
