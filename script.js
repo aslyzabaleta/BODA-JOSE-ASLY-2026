@@ -103,6 +103,7 @@ const expectedAdults=names.reduce((n,_,i)=>n+((types[i]||'').toLowerCase()==='ad
 const expectedKids=names.reduce((n,_,i)=>n+((types[i]||'').toLowerCase()==='niño'?1:0),0);
 const hasRoster=Boolean(recipient&&Number.isInteger(maxAdults)&&maxAdults>=1&&Number.isInteger(maxKids)&&maxKids>=0&&names.length===types.length&&names.length===maxAdults+maxKids&&expectedAdults===maxAdults&&expectedKids===maxKids&&new Set(names.map(x=>x.toLocaleLowerCase('es'))).size===names.length);
 const responseName=$('guestName'), attendance=$('attendance'), list=$('authorizedPeople'),countLabel=$('guestCount'),status=$('rsvpStatus');
+let rosterVerified=false;
 if(recipient){
  $('invitationRecipientWrap').hidden=false;
  $('invitationRecipient').value=recipient;
@@ -131,6 +132,28 @@ if(hasRoster){
  $('confirmInvite').disabled=true;
  countLabel.textContent='No se encontró la lista de personas autorizadas en este enlace.';
 }
+if(hasRoster){
+ const button=$('confirmInvite');
+ button.disabled=true;
+ status.textContent='Verificando los datos de tu invitación…';
+ (async()=>{
+  if(!window.crypto?.subtle)throw new Error('Verificación no disponible en este navegador');
+  const response=await fetch('assets/authorized-rsvp-hashes.json?v=20261201-3',{cache:'no-store'});
+  if(!response.ok)throw new Error('No se pudo obtener la lista de verificación');
+  const manifest=await response.json();
+  const payload=JSON.stringify([recipient,maxAdults,maxKids,names,types]);
+  const raw=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(payload));
+  const hash=[...new Uint8Array(raw)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  if(manifest.version!==1||!Array.isArray(manifest.hashes)||!manifest.hashes.includes(hash))throw new Error('Invitación modificada');
+  rosterVerified=true;
+  button.disabled=false;
+  status.textContent='';
+ })().catch(()=>{
+  rosterVerified=false;
+  button.disabled=true;
+  status.textContent='No se pudo validar esta invitación. Utiliza el enlace actualizado de tu lista o contacta a José y Asly.';
+ });
+}
 function selection(){
  const chosen=[...list.querySelectorAll('input[type=checkbox]:checked')].map(node=>Number(node.value));
  const adults=chosen.filter(i=>(types[i]||'').toLowerCase()==='adulto').length;
@@ -152,7 +175,7 @@ attendance.addEventListener('change',updateSelections);
 if(hasRoster)updateSelections();
 $('rsvpForm').addEventListener('submit',event=>{
  event.preventDefault();
- if(!hasRoster){status.textContent='Necesitas el enlace actualizado con los nombres autorizados.';return;}
+ if(!hasRoster||!rosterVerified){status.textContent='Necesitas un enlace personalizado actualizado y validado para confirmar.';return;}
  const respondingIndex=Number(responseName.value);
  if(responseName.value===''||!Number.isInteger(respondingIndex)||respondingIndex<0||respondingIndex>=names.length){
   status.textContent='Selecciona el nombre de quien está confirmando.';return;
