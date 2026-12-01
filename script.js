@@ -93,7 +93,8 @@ function updateClock(){
  // El contador solo actualiza cifras: el mensaje bajo la cuenta es texto fijo del HTML.
 }
 updateClock();window.setInterval(updateClock,1000);
-const params=new URLSearchParams(location.search);
+const params=new URLSearchParams(location.hash.startsWith('#')&&location.hash.length>1?location.hash.slice(1):location.search);
+// La información personalizada se guarda tras # para que WhatsApp consulte una URL corta.
 const recipient=(params.get('para')||'').trim().slice(0,150);
 const maxAdults=Number(params.get('adultos'));
 const maxKids=Number(params.get('ninos')||0);
