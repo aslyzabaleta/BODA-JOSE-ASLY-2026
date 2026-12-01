@@ -101,10 +101,29 @@ const para=(params.get('para')||'').trim().slice(0,150);
 const adultos=Number(params.get('adultos'));
 const linked=para&&Number.isInteger(adultos)&&adultos>=1&&adultos<=20?{nombre:para,cupos:adultos}:null;
 const invited=registered||linked;
-if(invited){const n=Math.max(1,Math.min(20,Math.floor(Number(invited.cupos)||1)));$('guestName').value=invited.nombre||'';$('guestCount').max=n;$('guestCount').value=n;$('quotaNote').textContent=`Invitación para ${invited.nombre||'invitado'}. Cupos asignados: ${n}.`}
-const status=$('rsvpStatus');$('attendance').addEventListener('change',()=>{const declined=$('attendance').value==='No';$('guestCount').disabled=declined;$('companions').disabled=declined;if(declined)$('guestCount').value=1;});
+const guestCount=$('guestCount');
+const quota=invited?Math.max(1,Math.min(20,Math.floor(Number(invited.cupos)||1))):20;
+guestCount.innerHTML='';
+for(let number=1;number<=quota;number++){
+ const option=document.createElement('option');
+ option.value=String(number);
+ option.textContent=number===1?'1 persona':number+' personas';
+ guestCount.appendChild(option);
+}
+guestCount.value='1';
+if(invited){
+ $('guestName').value=invited.nombre||'';
+ $('quotaNote').textContent=`Tu invitación tiene un máximo de ${quota} ${quota===1?'cupo':'cupos'}. Puedes confirmar desde 1 hasta ${quota} ${quota===1?'persona':'personas'}, según quienes realmente asistan.`;
+}
+const status=$('rsvpStatus');
+$('attendance').addEventListener('change',()=>{
+ const declined=$('attendance').value==='No';
+ guestCount.disabled=declined;
+ $('companions').disabled=declined;
+ if(declined)guestCount.value='1';
+});
 $('rsvpForm').addEventListener('submit',e=>{
- e.preventDefault();const name=$('guestName').value.trim(),yes=$('attendance').value==='Sí',count=yes?Number($('guestCount').value):0,max=Number($('guestCount').max)||20;
+ e.preventDefault();const name=$('guestName').value.trim(),yes=$('attendance').value==='Sí',count=yes?Number($('guestCount').value):0,max=quota;
  if(!name){status.textContent='Por favor, escribe tu nombre.';return}
  if(yes&&(!Number.isInteger(count)||count<1||count>max)){status.textContent=`El número de personas debe estar entre 1 y ${max}.`;return}
  const companions=yes?$('companions').value.trim():'No asistiré';
