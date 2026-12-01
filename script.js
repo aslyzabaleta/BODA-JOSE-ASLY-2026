@@ -112,7 +112,8 @@ for(let number=1;number<=quota;number++){
 }
 guestCount.value='1';
 if(invited){
- $('guestName').value=invited.nombre||'';
+ $('invitationRecipientWrap').hidden=false;
+ $('invitationRecipient').value=invited.nombre||'';
  $('quotaNote').textContent=`Tu invitación tiene un máximo de ${quota} ${quota===1?'cupo':'cupos'}. Puedes confirmar desde 1 hasta ${quota} ${quota===1?'persona':'personas'}, según quienes realmente asistan.`;
 }
 const status=$('rsvpStatus');
@@ -127,7 +128,8 @@ $('rsvpForm').addEventListener('submit',e=>{
  if(!name){status.textContent='Por favor, escribe tu nombre.';return}
  if(yes&&(!Number.isInteger(count)||count<1||count>max)){status.textContent=`El número de personas debe estar entre 1 y ${max}.`;return}
  const companions=yes?$('companions').value.trim():'No asistiré';
- const message=`Hola 💕 quiero confirmar mi asistencia a la boda de José y Asly.\n\nMi nombre es: ${name}\n\nAsistiré con: ${companions||'Sin acompañantes'}\n\nNúmero de personas: ${count}\n\n${yes?'¡Nos vemos para celebrar juntos este día tan especial! 💍🥂':'Muchas gracias por la invitación.'}`;
+ const recipient=invited?.nombre?.trim()||'';
+ const message=`Hola 💕 quiero confirmar mi asistencia a la boda de José y Asly.\n\n${recipient?'Nombre de la invitación: '+recipient+'\n':''}Nombre de quien confirma: ${name}\n\n¿Asistiré?: ${yes?'Sí':'No'}${yes?'\nAsistiré con: '+(companions||'Sin acompañantes')+'\nNúmero de personas: '+count:''}\n\n${yes?'¡Nos vemos para celebrar juntos este día tan especial! 💍🥂':'Muchas gracias por la invitación.'}`;
  const phone=String(cfg.whatsapp||'').replace(/\D/g,'');
  if(!/^\d{10,15}$/.test(phone)){
   status.textContent='El número de WhatsApp de confirmaciones está pendiente. Puedes copiar el mensaje para enviarlo al contacto que indiquen los novios.';
